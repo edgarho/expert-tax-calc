@@ -14,9 +14,8 @@
         <div class="title-row">
           <div>
             <h1 class="card-title">专家费还原计税计算器</h1>
-            <p class="card-subtitle">财政部 税务总局公告 2026 年第 28 号 · 七类服务代扣增值税及个税口径</p>
           </div>
-          <div class="city-rate-toggle" title="按项目所在地快速切换城建税税率（对应参数 Z4）">
+          <div class="city-rate-toggle" title="按项目所在地快速切换城建税税率">
             <span class="toggle-label">城建税</span>
             <div class="segmented" id="cityRateToggle">
               <button type="button" class="seg-btn active" data-rate="0.07">市区 7%</button>
@@ -313,9 +312,6 @@
 
       <!-- 1. 七档反推系数表 -->
       <div class="docs-pane active" id="docTiers">
-        <p class="docs-hint">
-          还原公式：<strong>含税开票金额 H = ROUND((约定税后到手金额 G − 常数 b) ÷ 还原系数 c, 2)</strong>。下表随左侧参数实时重算，无需循环引用。
-        </p>
         <div class="table-scroll">
           <table class="data-table compact-table" id="tierTable">
             <thead>
@@ -333,8 +329,7 @@
 
       <!-- 2. 计税参数设置 -->
       <div class="docs-pane" id="docParams" hidden>
-        <div class="params-toolbar">
-          <span class="docs-hint">对应原表 <code>计税表!Y3:Z21</code>，修改后单笔与批量结果均实时重算。</span>
+        <div class="params-toolbar" style="justify-content: flex-end;">
           <button type="button" class="btn btn-outline btn-xs" id="btnResetParams">恢复默认参数</button>
         </div>
         <div class="params-grid" id="paramsGrid"></div>
