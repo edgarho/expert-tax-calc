@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>专家费还原计税计算器</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="page-wrapper" id="pageWrapper">
+    <main class="calc-card" id="calcCard">
+      <!-- 顶部标题与模式切换 -->
+      <header class="card-header">
+        <div class="title-row">
+          <div>
+            <h1 class="card-title">专家费还原计税计算器</h1>
+            <p class="card-subtitle">财政部 税务总局公告 2026 年第 28 号 · 七类服务代扣增值税及个税口径</p>
+          </div>
+          <div class="city-rate-toggle" title="按项目所在地快速切换城建税税率（对应参数 Z4）">
+            <span class="toggle-label">城建税</span>
+            <div class="segmented" id="cityRateToggle">
+              <button type="button" class="seg-btn active" data-rate="0.07">市区 7%</button>
+              <button type="button" class="seg-btn" data-rate="0.05">县城/镇 5%</button>
+            </div>
+          </div>
+        </div>
+
+        <nav class="mode-tabs" role="tablist">
+          <button type="button" class="tab-btn active" id="tabSingle" data-tab="single" role="tab" aria-selected="true">
+            单笔测算
+          </button>
+          <button type="button" class="tab-btn" id="tabBatch" data-tab="batch" role="tab" aria-selected="false">
+            批量上传与查询
+            <span class="tab-badge" id="batchCountBadge" hidden>0</span>
+          </button>
+        </nav>
+      </header>
+
+      <!-- ======================== 单笔测算面板 ======================== -->
+      <section id="panelSingle" class="tab-panel active">
+        <div class="calc-form">
+          <!-- 主输入行：税后到手金额（专家净得） -->
+          <div class="form-row primary-row">
+            <label class="form-label strong-label" for="inputNet">税后到手金额（专家净得）</label>
+            <div class="input-group">
+              <input
+                type="number"
+                id="inputNet"
+                class="form-input"
+                placeholder="请输入税后到手金额（如 6000）"
+                step="0.01"
+                min="0"
+                autocomplete="off"
+              />
+              <span class="unit">元</span>
+            </div>
+          </div>
+
+          <!-- 按钮行 -->
+          <div class="form-row action-row">
+            <span class="form-label"></span>
+            <div class="btn-group">
+              <button type="button" class="btn btn-primary" id="btnCalcNet">反推开票金额</button>
+              <button type="button" class="btn btn-reset" id="btnReset">重置</button>
+              <div class="quick-presets">
+                <span>示例：</span>
+                <button type="button" class="preset-chip" data-net="800">800</button>
+                <button type="button" class="preset-chip" data-net="1000">1000</button>
+                <button type="button" class="preset-chip" data-net="6000">6000</button>
+                <button type="button" class="preset-chip" data-net="30000">30000</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 查看详细计算过程链接 -->
+          <div class="form-row process-link-row">
+            <span class="form-label"></span>
+            <div class="process-link-wrap">
+              <button type="button" class="text-link" id="btnToggleProcess">
+                查看详细计算过程 &gt;
+              </button>
+              <span class="tier-pill" id="activeTierPill" hidden></span>
+            </div>
+          </div>
+
+          <!-- 详细计算过程折叠区 -->
+          <div class="process-drawer" id="processDrawer" hidden>
+            <div class="process-content" id="processContent"></div>
+          </div>
+
+          <!-- 结果字段区（方案A：上税后、中明细、下含税开票正算） -->
+          <div class="result-divider"></div>
+
+          <div class="form-row">
+            <label class="form-label" for="outExclVat">不含税收入</label>
+            <div class="input-group">
+              <input type="text" id="outExclVat" class="form-input readonly" readonly />
+              <span class="unit">元</span>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label class="form-label" for="outVat">代扣增值税</label>
+            <div class="input-group">
+              <input type="text" id="outVat" class="form-input readonly" readonly />
+              <span class="unit">元</span>
+              <span class="inline-note" id="noteVat"></span>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label class="form-label" for="outSurcharge">代扣附加税费</label>
+            <div class="input-group">
+              <input type="text" id="outSurcharge" class="form-input readonly" readonly />
+              <span class="unit">元</span>
+              <span class="inline-note" id="noteSurcharge"></span>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label class="form-label" for="outDeduction">个税扣除费用</label>
+            <div class="input-group">
+              <input type="text" id="outDeduction" class="form-input readonly" readonly />
+              <span class="unit">元</span>
+              <span class="inline-note" id="noteDeduction"></span>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label class="form-label" for="outTaxable">应纳税所得额</label>
+            <div class="input-group">
+              <input type="text" id="outTaxable" class="form-input readonly" readonly />
+              <span class="unit">元</span>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label class="form-label" for="outRate">预扣率 / 速算扣除</label>
+            <div class="input-group dual-inputs">
+              <input type="text" id="outRate" class="form-input readonly short-input" readonly />
+              <span class="unit">%</span>
+              <input type="text" id="outQuickDed" class="form-input readonly short-input" readonly />
+              <span class="unit">元</span>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label class="form-label" for="outIit">代扣个人所得税</label>
+            <div class="input-group">
+              <input type="text" id="outIit" class="form-input readonly" readonly />
+              <span class="unit">元</span>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label class="form-label" for="outTotalTax">代扣税费合计</label>
+            <div class="input-group">
+              <input type="text" id="outTotalTax" class="form-input readonly" readonly />
+              <span class="unit">元</span>
+            </div>
+          </div>
+
+          <div class="result-divider"></div>
+
+          <div class="form-row">
+            <label class="form-label strong-label" for="inputGross">含税开票金额（公司总支出）</label>
+            <div class="input-group with-action">
+              <input
+                type="number"
+                id="inputGross"
+                class="form-input highlight-input"
+                placeholder="可输入含税开票金额正算"
+                step="0.01"
+                min="0"
+                autocomplete="off"
+              />
+              <span class="unit">元</span>
+              <button type="button" class="btn btn-primary btn-sm-action" id="btnCalcGross">正算税后</button>
+            </div>
+          </div>
+
+          <!-- 校验状态条 -->
+          <div class="verify-bar" id="singleVerifyBar" hidden>
+            <span class="verify-item" id="verifyNetBadge"></span>
+            <span class="verify-item" id="verifyInvBadge"></span>
+            <span class="verify-item muted" id="verifyNotice"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================== 批量上传与查询面板 ======================== -->
+      <section id="panelBatch" class="tab-panel" hidden>
+        <!-- 上传区 -->
+        <div class="upload-zone" id="uploadZone">
+          <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" hidden />
+          <div class="upload-icon">📄</div>
+          <div class="upload-title">点击选择或拖拽上传专家费台账文件</div>
+          <div class="upload-desc">
+            支持 <strong>.xlsx / .xls / .csv</strong>（下载台账模板填入后上传，数据仅在本地浏览器处理，不上传服务器）
+          </div>
+          <div class="upload-actions">
+            <button type="button" class="btn btn-primary" id="btnPickFile">选择文件上传</button>
+            <button type="button" class="btn btn-outline" id="btnDownloadTemplate">下载标准台账模板</button>
+            <button type="button" class="btn btn-outline" id="btnLoadSample">加载示例数据</button>
+          </div>
+        </div>
+
+        <!-- 批量参数选项 -->
+        <div class="batch-options-bar">
+          <label class="opt-item">
+            <span>导入金额口径：</span>
+            <select id="batchAmountMode" class="form-select">
+              <option value="net" selected>约定税后到手金额（反推含税开票）</option>
+              <option value="gross">含税开票金额（正向计税）</option>
+            </select>
+          </label>
+          <label class="opt-item checkbox-label">
+            <input type="checkbox" id="optMergeByPerson" checked />
+            <span>按「身份证号码 + 姓名」同人合并汇总（一人一行）</span>
+          </label>
+          <span class="upload-file-status" id="uploadFileStatus"></span>
+        </div>
+
+        <!-- 汇总与查询区（有数据时显示） -->
+        <div id="batchResultArea" hidden>
+          <!-- 汇总指标卡片 -->
+          <div class="kpi-grid" id="batchKpiGrid"></div>
+
+          <!-- 查询筛选与导出工具栏 -->
+          <div class="query-toolbar">
+            <div class="query-inputs">
+              <input
+                type="search"
+                id="queryKeyword"
+                class="form-input search-input"
+                placeholder="查询专家姓名、身份证号码、电话或情况说明..."
+              />
+              <select id="queryTier" class="form-select">
+                <option value="">全部档位</option>
+                <option value="1">① 免税·无个税</option>
+                <option value="2">② 免税·定额800</option>
+                <option value="3">③ 征收·定额800</option>
+                <option value="4">④ 征收·20%档一</option>
+                <option value="5">⑤ 征收·20%档二</option>
+                <option value="6">⑥ 征收·20%档三(免附加)</option>
+                <option value="7">⑦ 征收·20%档三(征附加)</option>
+              </select>
+              <select id="queryVerify" class="form-select">
+                <option value="">全部校验</option>
+                <option value="pass">校验通过</option>
+                <option value="fail">存在差异</option>
+              </select>
+            </div>
+            <div class="export-actions">
+              <button type="button" class="btn btn-primary" id="btnExportXlsx">导出计税表 (.xlsx)</button>
+              <button type="button" class="btn btn-outline" id="btnExportCsv">导出 CSV</button>
+              <button type="button" class="btn btn-reset" id="btnClearBatch">清空</button>
+            </div>
+          </div>
+
+          <div class="query-meta" id="queryMeta"></div>
+
+          <!-- 结果数据表 -->
+          <div class="table-scroll">
+            <table class="data-table" id="batchTable">
+              <thead>
+                <tr>
+                  <th class="sticky-col col-seq">序号</th>
+                  <th class="sticky-col col-name">专家姓名</th>
+                  <th>身份证号码</th>
+                  <th>联系电话</th>
+                  <th class="num">约定税后到手</th>
+                  <th class="num highlight-th">还原含税开票</th>
+                  <th class="num">不含税收入</th>
+                  <th class="num">扣缴增值税</th>
+                  <th class="num">扣缴城建税</th>
+                  <th class="num">教育费附加</th>
+                  <th class="num">地方教育附加</th>
+                  <th class="num">可扣除税费</th>
+                  <th class="num">个税收入额</th>
+                  <th class="num">应纳税所得额</th>
+                  <th class="num">预扣率</th>
+                  <th class="num">速算扣除数</th>
+                  <th class="num">应扣个税</th>
+                  <th class="num">公司实付</th>
+                  <th class="num">个人净得</th>
+                  <th>还原校验</th>
+                  <th>开票勾稽</th>
+                  <th>适用档位</th>
+                  <th>明细</th>
+                </tr>
+              </thead>
+              <tbody id="batchTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ======================== 底部折叠区（复刻参考图底部链接） ======================== -->
+    <div class="footer-toggle-wrap">
+      <button type="button" class="footer-toggle-btn" id="btnToggleDocs">
+        查看税率表、参数设置与计税公式说明 <span class="caret" id="docsCaret">▾</span>
+      </button>
+    </div>
+
+    <section class="docs-card" id="docsCard" hidden>
+      <div class="docs-tabs">
+        <button type="button" class="docs-tab active" data-doc="tiers">七档反推系数表</button>
+        <button type="button" class="docs-tab" data-doc="params">计税参数设置（可调）</button>
+        <button type="button" class="docs-tab" data-doc="policy">政策依据与实务提示</button>
+      </div>
+
+      <!-- 1. 七档反推系数表 -->
+      <div class="docs-pane active" id="docTiers">
+        <p class="docs-hint">
+          还原公式：<strong>含税开票金额 H = ROUND((约定税后到手金额 G − 常数 b) ÷ 还原系数 c, 2)</strong>。下表随左侧参数实时重算，无需循环引用。
+        </p>
+        <div class="table-scroll">
+          <table class="data-table compact-table" id="tierTable">
+            <thead>
+              <tr>
+                <th>档位</th>
+                <th class="num">还原系数 c</th>
+                <th class="num">常数 b（元）</th>
+                <th class="num">到手下限（元）</th>
+              </tr>
+            </thead>
+            <tbody id="tierTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 2. 计税参数设置 -->
+      <div class="docs-pane" id="docParams" hidden>
+        <div class="params-toolbar">
+          <span class="docs-hint">对应原表 <code>计税表!Y3:Z21</code>，修改后单笔与批量结果均实时重算。</span>
+          <button type="button" class="btn btn-outline btn-xs" id="btnResetParams">恢复默认参数</button>
+        </div>
+        <div class="params-grid" id="paramsGrid"></div>
+      </div>
+
+      <!-- 3. 政策依据与实务提示 -->
+      <div class="docs-pane" id="docPolicy" hidden>
+        <div class="policy-grid">
+          <div class="policy-block">
+            <h3>一、适用范围与核心政策</h3>
+            <ul>
+              <li><strong>财政部 税务总局公告 2026 年第 28 号</strong>（自 2026 年 11 月 1 日施行）：自然人提供研发、软件、设计、咨询、广播影视节目（作品）制作、文化、教育<strong>七类服务</strong>，支付价款的境内单位为扣缴义务人，随款项代扣代缴增值税及附加；专家代开发票时税务机关不再征收增值税。</li>
+              <li><strong>财政部 税务总局公告 2026 年第 10 号</strong>：小规模纳税人适用 3% 征收率的，2026 年 1 月 1 日至 2027 年 12 月 31 日减按 <strong>1%</strong> 征收；按次起征点为每次（日）不含税销售额 <strong>1,000 元</strong>。</li>
+              <li><strong>财政部 税务总局公告 2023 年第 12 号 &amp; 财税〔2016〕12 号</strong>：小规模纳税人“六税两费”减半征收；月销售额不超过 10 万元免征教育费附加、地方教育附加。</li>
+              <li><strong>国家税务总局公告 2018 年第 61 号</strong>：劳务报酬以不含税收入减除费用（≤4000 元减 800 元，&gt;4000 元减 20%）得收入额，再扣除附加税费得应纳税所得额，适用 20% / 30% / 40% 三档预扣率。</li>
+            </ul>
+          </div>
+          <div class="policy-block">
+            <h3>二、实务风险与操作要点</h3>
+            <ul>
+              <li><strong>口径区分</strong>：本表为“税后到手金额”口径，与“税前金额”“含税开票金额”不可混用；营销佣金、中介推广等七类以外业务不适用本表。</li>
+              <li><strong>960 元临界跳跃</strong>：不含税起征点为 1,000 元，到手金额在 960 元附近时，因跨过起征点开始产生增值税与附加，开票金额由 1,000 元跳至 1,010.35 元，属政策效应而非误差。</li>
+              <li><strong>发票备注与校验</strong>：发票备注栏须载明“个人所得税由支付人依法扣缴”；还原校验（容差 0.02 元）与开票勾稽（容差 0.005 元）均显示“通过”后方可付款。</li>
+              <li><strong>申报衔接</strong>：次月 15 日内分别办理增值税及附加扣缴申报（未达起征点亦须零税额申报）和个税全员全额扣缴申报（收入栏填不含税收入，允许扣除税费栏填附加税费）。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 单人明细弹窗（用于批量查询中点击任意行查看） -->
+  <div class="modal-backdrop" id="detailModal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h2 id="modalTitle">专家计税明细与账务分录</h2>
+        <button type="button" class="modal-close" id="btnCloseModal" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="vendor/xlsx.full.min.js"></script>
+  <script src="js/tax-engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
