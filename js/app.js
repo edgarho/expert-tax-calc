@@ -13,27 +13,27 @@
     fileName: ''
   };
 
-  // 参数元数据（对应 Y3:Z21）
+  // 参数元数据
   const PARAM_META = [
-    { key: 'vatRate', label: '增值税征收率 (Z3)', unit: '%', scale: 100, step: 0.01 },
-    { key: 'cityTaxRate', label: '城建税税率 (Z4)', unit: '%', scale: 100, step: 0.5 },
-    { key: 'eduSurchargeRate', label: '教育费附加征收率 (Z5)', unit: '%', scale: 100, step: 0.5 },
-    { key: 'localEduSurchargeRate', label: '地方教育附加 (Z6)', unit: '%', scale: 100, step: 0.5 },
-    { key: 'halfDiscount', label: '六税两费减半系数 (Z7)', unit: '%', scale: 100, step: 5 },
-    { key: 'surchargeExemptThreshold', label: '附加免征门槛 (Z8)', unit: '元', scale: 1, step: 1000 },
-    { key: 'vatThreshold', label: '增值税按次起征点 (Z21)', unit: '元', scale: 1, step: 100 },
-    { key: 'fixedDeduction', label: '定额减除费用 (Z9)', unit: '元', scale: 1, step: 100 },
-    { key: 'deductionSplit', label: '减除费用分界 (Z19)', unit: '元', scale: 1, step: 500 },
-    { key: 'ratioDeduction', label: '超4000元扣除比例 (Z10)', unit: '%', scale: 100, step: 1 },
-    { key: 'surchargeDeductible', label: '附加税前扣除开关 (Z20)', unit: '1/0', scale: 1, step: 1, isSwitch: true },
-    { key: 'bracket1Max', label: '预扣率档一上限 (Z11)', unit: '元', scale: 1, step: 1000 },
-    { key: 'rate1', label: '档一预扣率 (Z12)', unit: '%', scale: 100, step: 1 },
-    { key: 'bracket2Max', label: '预扣率档二上限 (Z13)', unit: '元', scale: 1, step: 1000 },
-    { key: 'rate2', label: '档二预扣率 (Z14)', unit: '%', scale: 100, step: 1 },
-    { key: 'rate3', label: '档三预扣率 (Z15)', unit: '%', scale: 100, step: 1 },
-    { key: 'quickDed1', label: '档一速算扣除数 (Z16)', unit: '元', scale: 1, step: 100 },
-    { key: 'quickDed2', label: '档二速算扣除数 (Z17)', unit: '元', scale: 1, step: 100 },
-    { key: 'quickDed3', label: '档三速算扣除数 (Z18)', unit: '元', scale: 1, step: 100 }
+    { key: 'vatRate', label: '增值税征收率', unit: '%', scale: 100, step: 0.01 },
+    { key: 'cityTaxRate', label: '城建税税率', unit: '%', scale: 100, step: 0.5 },
+    { key: 'eduSurchargeRate', label: '教育费附加征收率', unit: '%', scale: 100, step: 0.5 },
+    { key: 'localEduSurchargeRate', label: '地方教育附加征收率', unit: '%', scale: 100, step: 0.5 },
+    { key: 'halfDiscount', label: '六税两费减半系数', unit: '%', scale: 100, step: 5 },
+    { key: 'surchargeExemptThreshold', label: '附加免征门槛', unit: '元', scale: 1, step: 1000 },
+    { key: 'vatThreshold', label: '增值税按次起征点', unit: '元', scale: 1, step: 100 },
+    { key: 'fixedDeduction', label: '定额减除费用', unit: '元', scale: 1, step: 100 },
+    { key: 'deductionSplit', label: '减除费用分界', unit: '元', scale: 1, step: 500 },
+    { key: 'ratioDeduction', label: '超4000元扣除比例', unit: '%', scale: 100, step: 1 },
+    { key: 'surchargeDeductible', label: '附加税前扣除开关', unit: '1/0', scale: 1, step: 1, isSwitch: true },
+    { key: 'bracket1Max', label: '预扣率档一上限', unit: '元', scale: 1, step: 1000 },
+    { key: 'rate1', label: '档一预扣率', unit: '%', scale: 100, step: 1 },
+    { key: 'bracket2Max', label: '预扣率档二上限', unit: '元', scale: 1, step: 1000 },
+    { key: 'rate2', label: '档二预扣率', unit: '%', scale: 100, step: 1 },
+    { key: 'rate3', label: '档三预扣率', unit: '%', scale: 100, step: 1 },
+    { key: 'quickDed1', label: '档一速算扣除数', unit: '元', scale: 1, step: 100 },
+    { key: 'quickDed2', label: '档二速算扣除数', unit: '元', scale: 1, step: 100 },
+    { key: 'quickDed3', label: '档三速算扣除数', unit: '元', scale: 1, step: 100 }
   ];
 
   // 工具函数
@@ -68,13 +68,13 @@
     if (r.mode === 'reverse' && r.tier) {
       steps.push({
         label: `1. 取档反推含税开票金额（${r.tier.shortName}）`,
-        formula: `H = (${fmtPlain(r.targetNet)} − ${fmtPlain(r.tier.b)}) ÷ ${r.tier.c.toFixed(6)}`,
+        formula: `含税开票金额 = (${fmtPlain(r.targetNet)} − ${fmtPlain(r.tier.b)}) ÷ ${r.tier.c.toFixed(6)}`,
         val: `${fmtMoney(r.grossInvoice)} 元`
       });
     } else {
       steps.push({
         label: '1. 已知含税开票金额（正向计税）',
-        formula: `H = ${fmtPlain(r.grossInvoice)} 元`,
+        formula: `含税开票金额 = ${fmtPlain(r.grossInvoice)} 元`,
         val: `${fmtMoney(r.grossInvoice)} 元`
       });
     }
@@ -82,14 +82,14 @@
     if (r.vatExempt) {
       steps.push({
         label: `2. 价税分离（未达按次起征点 ${p.vatThreshold} 元，免代扣增值税）`,
-        formula: `不含税收入 I = H，增值税 J = 0.00`,
-        val: `I = ${fmtMoney(r.exclVatIncome)} 元`
+        formula: `不含税收入 = 含税开票金额，代扣增值税 = 0.00`,
+        val: `不含税 ${fmtMoney(r.exclVatIncome)} 元`
       });
     } else {
       steps.push({
         label: `2. 价税分离（增值税征收率 ${(p.vatRate * 100).toFixed(2)}%）`,
-        formula: `I = ${fmtPlain(r.grossInvoice)} ÷ (1 + ${(p.vatRate * 100).toFixed(2)}%)；J = I × ${(p.vatRate * 100).toFixed(2)}%`,
-        val: `I = ${fmtMoney(r.exclVatIncome)}，J = ${fmtMoney(r.vat)}`
+        formula: `不含税收入 = ${fmtPlain(r.grossInvoice)} ÷ (1 + ${(p.vatRate * 100).toFixed(2)}%)；增值税 = 不含税收入 × ${(p.vatRate * 100).toFixed(2)}%`,
+        val: `不含税 ${fmtMoney(r.exclVatIncome)}，增值税 ${fmtMoney(r.vat)}`
       });
     }
 
@@ -104,20 +104,20 @@
     steps.push({
       label: '4. 计算个税收入额与应纳税所得额',
       formula: r.isFixedDeduction
-        ? `收入额 O = max(${fmtPlain(r.exclVatIncome)} − ${p.fixedDeduction}, 0) = ${fmtPlain(r.iitIncome)}；所得额 P = O − ${fmtPlain(r.deductibleTax)}`
-        : `收入额 O = ${fmtPlain(r.exclVatIncome)} × (1 − ${(p.ratioDeduction * 100).toFixed(0)}%) = ${fmtPlain(r.iitIncome)}；所得额 P = O − ${fmtPlain(r.deductibleTax)}`,
-      val: `P = ${fmtMoney(r.taxableIncome)} 元`
+        ? `个税收入额 = max(${fmtPlain(r.exclVatIncome)} − ${p.fixedDeduction}, 0) = ${fmtPlain(r.iitIncome)}；应纳税所得额 = ${fmtPlain(r.iitIncome)} − ${fmtPlain(r.deductibleTax)}`
+        : `个税收入额 = ${fmtPlain(r.exclVatIncome)} × (1 − ${(p.ratioDeduction * 100).toFixed(0)}%) = ${fmtPlain(r.iitIncome)}；应纳税所得额 = ${fmtPlain(r.iitIncome)} − ${fmtPlain(r.deductibleTax)}`,
+      val: `${fmtMoney(r.taxableIncome)} 元`
     });
 
     steps.push({
       label: '5. 计算代扣个人所得税',
-      formula: `S = ${fmtPlain(r.taxableIncome)} × ${(r.taxRate * 100).toFixed(0)}% − ${fmtPlain(r.quickDeduction)}`,
+      formula: `代扣个税 = ${fmtPlain(r.taxableIncome)} × ${(r.taxRate * 100).toFixed(0)}% − ${fmtPlain(r.quickDeduction)}`,
       val: `${fmtMoney(r.iit)} 元`
     });
 
     steps.push({
-      label: '6. 公司实付 / 个人净得金额',
-      formula: `T = ${fmtPlain(r.grossInvoice)} − ${fmtPlain(r.vat)} − ${fmtPlain(r.surchargeTotal)} − ${fmtPlain(r.iit)}`,
+      label: '6. 实际到账 / 专家净得金额',
+      formula: `实际到账 = ${fmtPlain(r.grossInvoice)} − ${fmtPlain(r.vat)} − ${fmtPlain(r.surchargeTotal)} − ${fmtPlain(r.iit)}`,
       val: `${fmtMoney(r.companyPaid)} 元`
     });
 
@@ -142,7 +142,7 @@
 
     const voucherHtml = `
       <div class="voucher-box">
-        <div><strong>参考账务分录（实务 5.4）：</strong></div>
+        <div><strong>参考账务分录：</strong></div>
         <div>借：业务费（专家费） <strong>${fmtMoney(r.grossInvoice)}</strong></div>
         <div>贷：银行存款 <strong>${fmtMoney(r.companyPaid)}</strong>
           ${r.vat > 0 ? ` ｜ 应交税费—代扣增值税 <strong>${fmtMoney(r.vat)}</strong>` : ''}
